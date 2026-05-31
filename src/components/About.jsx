@@ -1,5 +1,5 @@
-import React from 'react';
-import { motion } from 'framer-motion';
+import React, { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { 
   HiOutlineAcademicCap, 
   HiOutlineCurrencyDollar, 
@@ -11,7 +11,7 @@ import {
   MdOutlineVideogameAsset, 
   MdOutlineWeb 
 } from 'react-icons/md';
-import { FiBriefcase } from 'react-icons/fi';
+import { FiBriefcase, FiEye, FiAlertCircle } from 'react-icons/fi';
 
 const whatIBuild = [
   {
@@ -58,7 +58,82 @@ const whatIBuild = [
   }
 ];
 
+const milestones = [
+  {
+    title: "Education",
+    subtitle: "Kalasalingam Academy of Research and Education",
+    date: "2022 - 2026",
+    description: "B.Tech in Information Technology. Groundwork in computer science fundamentals, databases, and network architectures. Active participant in coding challenges."
+  },
+  {
+    title: "Learning Development",
+    subtitle: "Self-Guided Product Engineering",
+    date: "2024",
+    description: "Mastered modular frontend design patterns, state machines with React.js, backend architecture using Node.js/Express, and MongoDB querying."
+  },
+  {
+    title: "Professional Internship",
+    subtitle: "Full Stack Intern at 19Hour Company",
+    date: "2024 - 2025",
+    description: "Designed RESTful API endpoints, modeled responsive databases, and integrated core database states with frontend layouts."
+  },
+  {
+    title: "Building Products",
+    subtitle: "Shipped Flagship Applications",
+    date: "2025",
+    description: "Developed and published 'GK NEET MOCK', a premium online exam simulator with authentication, leaderboards, and Razorpay checkout integrations."
+  },
+  {
+    title: "Current Journey",
+    subtitle: "Freelance & Full-Stack Solutions",
+    date: "Present",
+    description: "Creating premium user interfaces, SaaS portals, and scaling robust full-stack applications with an emphasis on visual excellence."
+  }
+];
+
 export default function About() {
+  const [showToast, setShowToast] = useState(false);
+  const [isChecking, setIsChecking] = useState(false);
+
+  // Place actual resume PDF here:
+  // public/resume/ganesh_resume_Updated.pdf
+  const handleResumeClick = async (e) => {
+    e.preventDefault();
+    if (isChecking) return;
+
+    setIsChecking(true);
+    try {
+      const resumeUrl = '/resume/ganesh_resume_Updated.pdf';
+      const response = await fetch(resumeUrl, { method: 'HEAD' });
+      
+      if (response.ok) {
+        // Double check content type to avoid false positives (e.g. index.html fallback on SPA hosts)
+        const contentType = response.headers.get('content-type');
+        if (contentType && contentType.includes('text/html')) {
+          setShowToast(true);
+        } else {
+          window.open(resumeUrl, '_blank', 'noopener,noreferrer');
+        }
+      } else {
+        setShowToast(true);
+      }
+    } catch (error) {
+      console.error('Error checking resume:', error);
+      setShowToast(true);
+    } finally {
+      setIsChecking(false);
+    }
+  };
+
+  useEffect(() => {
+    if (showToast) {
+      const timer = setTimeout(() => {
+        setShowToast(false);
+      }, 3000);
+      return () => clearTimeout(timer);
+    }
+  }, [showToast]);
+
   return (
     <section id="about" className="py-24 relative overflow-hidden bg-bgMain">
       <div className="absolute top-1/2 right-0 w-[300px] h-[300px] rounded-full bg-secondary/5 blur-[90px] pointer-events-none" />
@@ -87,28 +162,55 @@ export default function About() {
 
         {/* Introduction & Bio */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center mb-20">
+          {/* Visual Storytelling Timeline Column */}
           <motion.div 
-            initial={{ opacity: 0, x: -30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-            className="lg:col-span-7 space-y-6"
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, margin: "-100px" }}
+            variants={{
+              visible: {
+                transition: { staggerChildren: 0.12 }
+              }
+            }}
+            className="lg:col-span-7 space-y-6 relative pl-6 border-l-2 border-white/5"
           >
-            <h3 className="text-xl sm:text-2xl font-semibold text-white/95 leading-relaxed">
-              I transform concepts into reliable, production-ready software.
+            <h3 className="text-xl sm:text-2xl font-bold text-white mb-4">
+              My Professional <span className="text-primary">Journey</span>
             </h3>
             
-            <p className="text-gray-400 leading-relaxed text-base sm:text-lg">
-              I am <span className="text-white font-medium">Ganesh Kumar P</span>, a Full Stack Developer and B.Tech Information Technology graduate (2026) passionate about building modern web applications and solving real-world problems through technology.
-            </p>
-            
-            <p className="text-gray-400 leading-relaxed text-base sm:text-lg">
-              I have developed multiple live projects ranging from educational platforms and productivity tools to fitness applications and interactive web experiences. My strongest product, <span className="text-primary font-medium text-glow-primary">GK NEET Mock</span>, is a complete examination platform featuring authentication, admin management, question banks, premium subscriptions, payment integration, leaderboards, and performance tracking.
-            </p>
-            
-            <p className="text-gray-400 leading-relaxed text-base sm:text-lg">
-              I enjoy transforming ideas into scalable products with clean user interfaces, responsive design, and reliable functionality. I am continuously learning, improving, and building software that creates meaningful value for users while expanding my experience in full-stack development and product engineering.
-            </p>
+            <div className="space-y-8 relative">
+              {milestones.map((milestone, idx) => (
+                <motion.div
+                  key={idx}
+                  variants={{
+                    hidden: { opacity: 0, x: -20 },
+                    visible: { opacity: 1, x: 0 }
+                  }}
+                  transition={{ duration: 0.5 }}
+                  className="relative space-y-1.5 group text-left"
+                >
+                  {/* Timeline bullet dot */}
+                  <span className="absolute -left-[33px] top-1.5 w-4 h-4 rounded-full bg-cardBg border-2 border-primary group-hover:bg-primary transition-colors duration-300 shadow-glow-primary flex items-center justify-center">
+                    <span className="w-1.5 h-1.5 rounded-full bg-white opacity-0 group-hover:opacity-100 transition-opacity" />
+                  </span>
+                  
+                  <div className="flex items-center justify-between flex-wrap gap-2">
+                    <h4 className="text-lg font-bold text-white group-hover:text-primary transition-colors">
+                      {milestone.title}
+                    </h4>
+                    <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-primary/10 border border-primary/20 text-primary">
+                      {milestone.date}
+                    </span>
+                  </div>
+                  <p className="text-sm font-semibold text-secondary">
+                    {milestone.subtitle}
+                  </p>
+                  <p className="text-sm sm:text-base text-gray-400 leading-relaxed">
+                    {milestone.description}
+                  </p>
+                </motion.div>
+              ))}
+            </div>
           </motion.div>
 
           <motion.div 
@@ -118,35 +220,47 @@ export default function About() {
             transition={{ duration: 0.6 }}
             className="lg:col-span-5 flex justify-center"
           >
-            {/* Visual Glassmorphic Branding Element */}
-            <div className="relative w-full max-w-[380px] aspect-square rounded-2xl bg-cardBg border border-white/5 shadow-premium flex flex-col justify-between p-8 overflow-hidden group">
-              <div className="absolute top-0 right-0 w-48 h-48 bg-primary/10 rounded-full blur-3xl group-hover:bg-primary/20 transition-colors duration-500" />
+            {/* Visual Glassmorphic Branding Element / Resume Box */}
+            <div className="relative w-full max-w-[380px] min-h-[380px] rounded-2xl bg-cardBg border border-white/5 shadow-premium flex flex-col justify-between p-8 overflow-hidden group hover:border-primary/30 transition-all duration-300">
+              <div className="absolute top-0 right-0 w-48 h-48 bg-primary/10 rounded-full blur-3xl group-hover:bg-primary/25 transition-colors duration-500" />
               
               <div className="flex justify-between items-start">
-                <span className="text-5xl">👨‍💻</span>
-                <span className="text-xs uppercase font-bold tracking-widest text-primary bg-primary/10 px-3 py-1 rounded-full border border-primary/20">
+                <span className="text-5xl animate-bounce-slow">👨‍💻</span>
+                <span className="text-xs uppercase font-extrabold tracking-widest text-primary bg-primary/10 px-3 py-1 rounded-full border border-primary/20 shadow-glow-primary">
                   IT Engineer
                 </span>
               </div>
 
-              <div className="space-y-4">
+              <div className="space-y-5">
                 <div className="space-y-2">
-                  <h4 className="text-2xl font-bold text-white">Ganesh Kumar P</h4>
-                  <p className="text-sm text-gray-400">Full Stack Developer</p>
+                  <h4 className="text-2xl font-bold text-white group-hover:text-primary transition-colors duration-300">Ganesh Kumar P</h4>
+                  <p className="text-sm text-gray-400 font-medium">Full Stack Developer</p>
                 </div>
+                
                 <div className="border-t border-white/5 pt-4 flex gap-4 text-sm text-gray-400">
                   <div>
-                    <span className="block text-xl font-bold text-primary">2026</span>
-                    <span>Graduation</span>
+                    <span className="block text-lg font-bold text-primary text-glow-primary">2026</span>
+                    <span className="text-xs">Graduation</span>
                   </div>
                   <div className="border-l border-white/5 pl-4">
-                    <span className="block text-xl font-bold text-secondary">8.54</span>
-                    <span>CGPA Score</span>
+                    <span className="block text-lg font-bold text-secondary text-glow-secondary">8.54</span>
+                    <span className="text-xs">CGPA Score</span>
                   </div>
                   <div className="border-l border-white/5 pl-4">
-                    <span className="block text-xl font-bold text-accent">Tamil Nadu</span>
-                    <span>Location</span>
+                    <span className="block text-lg font-bold text-accent text-glow-accent">Tamil Nadu</span>
+                    <span className="text-xs">Location</span>
                   </div>
+                </div>
+
+                <div className="border-t border-white/5 pt-4">
+                  <a
+                    href="/resume/ganesh_resume_Updated.pdf"
+                    onClick={handleResumeClick}
+                    className="w-full flex items-center justify-center space-x-2 bg-gradient-to-r from-primary to-secondary text-bgMain hover:from-primary/90 hover:to-secondary/90 py-3.5 rounded-xl text-sm font-bold transition-all duration-300 shadow-glow-primary transform group-hover:scale-[1.02] cursor-pointer"
+                  >
+                    <FiEye className="text-base" />
+                    <span>{isChecking ? 'Checking...' : 'View Full Resume'}</span>
+                  </a>
                 </div>
               </div>
             </div>
@@ -199,6 +313,27 @@ export default function About() {
         </div>
 
       </div>
+
+      {/* Toast Notification */}
+      <AnimatePresence>
+        {showToast && (
+          <motion.div
+            initial={{ opacity: 0, y: 50, scale: 0.9 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 20, scale: 0.9 }}
+            transition={{ duration: 0.3 }}
+            className="fixed bottom-6 right-6 z-50 flex items-center space-x-3 bg-cardBg/90 border border-primary/20 text-white px-5 py-4 rounded-xl shadow-glow-primary backdrop-blur-md max-w-sm"
+          >
+            <div className="w-10 h-10 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center text-primary text-xl flex-shrink-0">
+              <FiAlertCircle />
+            </div>
+            <div className="text-left">
+              <p className="text-sm font-bold text-white">Notice</p>
+              <p className="text-xs text-gray-400">Resume will be uploaded soon.</p>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </section>
   );
 }

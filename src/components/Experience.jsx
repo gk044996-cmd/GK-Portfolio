@@ -1,5 +1,5 @@
-import React from 'react';
-import { motion } from 'framer-motion';
+import React, { useRef } from 'react';
+import { motion, useScroll, useSpring } from 'framer-motion';
 import { HiOutlineBriefcase } from 'react-icons/hi';
 import { FiCheckCircle } from 'react-icons/fi';
 
@@ -19,6 +19,21 @@ const experiences = [
 ];
 
 export default function Experience() {
+  const containerRef = useRef(null);
+  
+  // Track scroll position of the timeline container
+  const { scrollYProgress } = useScroll({
+    target: containerRef,
+    offset: ["start center", "end center"]
+  });
+
+  // Apply spring smoothing to avoid scroll jitter
+  const scaleY = useSpring(scrollYProgress, {
+    stiffness: 80,
+    damping: 25,
+    restDelta: 0.001
+  });
+
   return (
     <section id="experience" className="py-24 relative overflow-hidden bg-bgMain grid-bg">
       <div className="absolute top-1/2 left-0 w-[300px] h-[300px] rounded-full bg-primary/5 blur-[90px] pointer-events-none" />
@@ -45,19 +60,28 @@ export default function Experience() {
           />
         </div>
 
-        {/* Experience Timeline */}
-        <div className="relative border-l-2 border-white/5 pl-6 sm:pl-8 space-y-12">
+        {/* Experience Timeline Container */}
+        <div ref={containerRef} className="relative pl-6 sm:pl-8 space-y-12">
+          {/* Background trace line */}
+          <div className="absolute left-[15px] sm:left-[17px] top-4 bottom-4 w-[2px] bg-white/5" />
+          
+          {/* Scroll progress active fill line */}
+          <motion.div 
+            style={{ scaleY, transformOrigin: 'top' }}
+            className="absolute left-[15px] sm:left-[17px] top-4 bottom-4 w-[2px] bg-gradient-to-b from-primary to-secondary shadow-glow-primary"
+          />
+
           {experiences.map((exp, idx) => (
             <motion.div 
               key={idx}
-              initial={{ opacity: 0, x: -30 }}
+              initial={{ opacity: 0, x: -35 }}
               whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
+              viewport={{ once: true, margin: "-100px" }}
               transition={{ duration: 0.6, delay: idx * 0.1 }}
-              className="relative"
+              className="relative pl-6 sm:pl-8 text-left"
             >
               {/* Timeline Bullet Icon */}
-              <span className="absolute -left-[41px] sm:-left-[49px] top-0 w-8 h-8 rounded-full bg-cardBg border border-primary/50 flex items-center justify-center text-primary shadow-glow-primary">
+              <span className="absolute -left-[23px] sm:-left-[25px] top-1 w-8 h-8 rounded-full bg-cardBg border border-primary/50 flex items-center justify-center text-primary shadow-glow-primary z-10 transition-colors duration-300 hover:border-primary">
                 <HiOutlineBriefcase className="text-base" />
               </span>
 

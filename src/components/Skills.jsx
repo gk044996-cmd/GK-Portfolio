@@ -12,40 +12,40 @@ const skillCategories = [
   {
     title: "Programming Languages",
     skills: [
-      { name: "Java", icon: <FaJava className="text-[#3A75B0]" />, level: "Intermediate" },
-      { name: "JavaScript", icon: <SiJavascript className="text-[#F7DF1E]" />, level: "Advanced" },
-      { name: "SQL", icon: <FiDatabase className="text-[#00BCF2]" />, level: "Intermediate" }
+      { name: "Java", icon: <FaJava className="text-[#3A75B0]" />, level: "Intermediate", color: "rgba(58, 117, 176, 0.25)" },
+      { name: "JavaScript", icon: <SiJavascript className="text-[#F7DF1E]" />, level: "Advanced", color: "rgba(247, 223, 30, 0.25)" },
+      { name: "SQL", icon: <FiDatabase className="text-[#00BCF2]" />, level: "Intermediate", color: "rgba(0, 188, 242, 0.25)" }
     ]
   },
   {
     title: "Frontend Development",
     skills: [
-      { name: "React.js", icon: <SiReact className="text-[#61DAFB]" />, level: "Advanced" },
-      { name: "HTML", icon: <FaHtml5 className="text-[#E34F26]" />, level: "Advanced" },
-      { name: "CSS", icon: <FaCss3Alt className="text-[#1572B6]" />, level: "Advanced" },
-      { name: "Tailwind CSS", icon: <SiTailwindcss className="text-[#06B6D4]" />, level: "Advanced" }
+      { name: "React.js", icon: <SiReact className="text-[#61DAFB]" />, level: "Advanced", color: "rgba(97, 218, 251, 0.25)" },
+      { name: "HTML", icon: <FaHtml5 className="text-[#E34F26]" />, level: "Advanced", color: "rgba(227, 79, 38, 0.25)" },
+      { name: "CSS", icon: <FaCss3Alt className="text-[#1572B6]" />, level: "Advanced", color: "rgba(21, 114, 182, 0.25)" },
+      { name: "Tailwind CSS", icon: <SiTailwindcss className="text-[#06B6D4]" />, level: "Advanced", color: "rgba(6, 182, 212, 0.25)" }
     ]
   },
   {
     title: "Backend Development",
     skills: [
-      { name: "Node.js", icon: <SiNodedotjs className="text-[#339933]" />, level: "Advanced" },
-      { name: "Express.js", icon: <SiExpress className="text-[#FFFFFF]" />, level: "Advanced" }
+      { name: "Node.js", icon: <SiNodedotjs className="text-[#339933]" />, level: "Advanced", color: "rgba(51, 153, 51, 0.25)" },
+      { name: "Express.js", icon: <SiExpress className="text-[#FFFFFF]" />, level: "Advanced", color: "rgba(255, 255, 255, 0.15)" }
     ]
   },
   {
     title: "Database Systems",
     skills: [
-      { name: "MongoDB", icon: <SiMongodb className="text-[#47A248]" />, level: "Advanced" },
-      { name: "Firebase", icon: <SiFirebase className="text-[#FFCA28]" />, level: "Intermediate" }
+      { name: "MongoDB", icon: <SiMongodb className="text-[#47A248]" />, level: "Advanced", color: "rgba(71, 162, 72, 0.25)" },
+      { name: "Firebase", icon: <SiFirebase className="text-[#FFCA28]" />, level: "Intermediate", color: "rgba(255, 202, 40, 0.25)" }
     ]
   },
   {
     title: "Developer Tools",
     skills: [
-      { name: "Git", icon: <SiGit className="text-[#F05032]" />, level: "Intermediate" },
-      { name: "GitHub", icon: <SiGithub className="text-[#FFFFFF]" />, level: "Advanced" },
-      { name: "VS Code", icon: <FiCode className="text-[#007ACC]" />, level: "Advanced" }
+      { name: "Git", icon: <SiGit className="text-[#F05032]" />, level: "Intermediate", color: "rgba(240, 80, 50, 0.25)" },
+      { name: "GitHub", icon: <SiGithub className="text-[#FFFFFF]" />, level: "Advanced", color: "rgba(255, 255, 255, 0.15)" },
+      { name: "VS Code", icon: <FiCode className="text-[#007ACC]" />, level: "Advanced", color: "rgba(0, 122, 204, 0.25)" }
     ]
   }
 ];
@@ -56,7 +56,7 @@ export default function Skills() {
     visible: {
       opacity: 1,
       transition: {
-        staggerChildren: 0.1
+        staggerChildren: 0.08
       }
     }
   };
@@ -126,8 +126,20 @@ export default function Skills() {
                   <motion.div
                     key={skillIdx}
                     variants={cardVariants}
-                    className="glow-card p-5 flex flex-col items-center justify-center space-y-3 cursor-default group"
+                    whileHover={{ 
+                      y: -6, 
+                      rotate: skillIdx % 2 === 0 ? 1 : -1,
+                      scale: 1.03,
+                      transition: { duration: 0.2, ease: "easeOut" }
+                    }}
+                    className="glow-card p-5 flex flex-col items-center justify-center space-y-3 cursor-default group relative overflow-hidden bg-cardBg/90 border border-white/5 hover:border-primary/25 transition-all duration-300"
                   >
+                    {/* Hover tech glow sphere */}
+                    <div 
+                      className="absolute w-16 h-16 rounded-full opacity-0 group-hover:opacity-60 blur-xl transition-all duration-300 pointer-events-none -z-10" 
+                      style={{ backgroundColor: skill.color }}
+                    />
+                    
                     <div className="text-4xl transition-transform duration-300 group-hover:scale-110">
                       {skill.icon}
                     </div>

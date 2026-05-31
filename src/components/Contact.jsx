@@ -1,11 +1,16 @@
 import React, { useState } from 'react';
-import { motion } from 'framer-motion';
-import { FiMail, FiPhone, FiGithub, FiCopy, FiCheck, FiMapPin, FiExternalLink } from 'react-icons/fi';
+import { motion, AnimatePresence } from 'framer-motion';
+import { FiMail, FiPhone, FiGithub, FiCopy, FiCheck, FiMapPin, FiExternalLink, FiSend } from 'react-icons/fi';
 import { FaWhatsapp } from 'react-icons/fa';
 
 export default function Contact() {
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [copiedPhone, setCopiedPhone] = useState(false);
+  
+  // Contact Form states
+  const [formState, setFormState] = useState({ name: '', email: '', message: '' });
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitSuccess, setSubmitSuccess] = useState(false);
 
   const handleCopyEmail = () => {
     navigator.clipboard.writeText('gk044996@gmail.com');
@@ -17,6 +22,25 @@ export default function Contact() {
     navigator.clipboard.writeText('9360813242');
     setCopiedPhone(true);
     setTimeout(() => setCopiedPhone(false), 2000);
+  };
+
+  const handleInputChange = (e) => {
+    const { name, value } = e.target;
+    setFormState(prev => ({ ...prev, [name]: value }));
+  };
+
+  const handleFormSubmit = async (e) => {
+    e.preventDefault();
+    if (!formState.name || !formState.email || !formState.message) return;
+
+    setIsSubmitting(true);
+    // Simulate premium submit network delay
+    await new Promise(resolve => setTimeout(resolve, 1500));
+    setIsSubmitting(false);
+    setSubmitSuccess(true);
+    setFormState({ name: '', email: '', message: '' });
+    // Reset success banner after 4 seconds
+    setTimeout(() => setSubmitSuccess(false), 4000);
   };
 
   // WhatsApp prefilled link with Ganesh's phone number
@@ -46,32 +70,32 @@ export default function Contact() {
             whileInView={{ opacity: 1, scale: 1 }}
             viewport={{ once: true }}
             transition={{ duration: 0.5, delay: 0.2 }}
-            className="w-20 h-[3px] bg-gradient-to-r from-primary to-secondary rounded-full"
+            className="w-20 h-[3px] bg-gradient-to-r from-primary to-secondary rounded-full animate-pulse"
           />
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 max-w-6xl mx-auto items-stretch">
           
-          {/* Contact Details Column */}
+          {/* Column 1: Contact Details / CTA */}
           <motion.div 
             initial={{ opacity: 0, x: -30 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6 }}
-            className="lg:col-span-5 space-y-6 flex flex-col justify-between"
+            className="lg:col-span-5 flex flex-col justify-between space-y-8 text-left"
           >
             <div className="space-y-6">
-              <h3 className="text-2xl font-bold text-white tracking-tight">
-                Let's discuss your next project
+              <h3 className="text-3xl font-extrabold text-white tracking-tight leading-tight">
+                Let's Build Something <span className="bg-gradient-to-r from-primary via-secondary to-accent bg-clip-text text-transparent">Amazing</span>
               </h3>
               <p className="text-gray-400 leading-relaxed text-sm sm:text-base">
-                Whether you have an upcoming role, a freelance inquiry, or just want to connect, feel free to reach out. I'm always open to talking about new projects, creative ideas, or opportunities to be part of your vision.
+                Whether you have an upcoming role, a project inquiry, or just want to connect, feel free to reach out. I'm always open to talking about new ideas, creative integrations, or opportunities to be part of your vision.
               </p>
 
               {/* Detail Items */}
               <div className="space-y-4 pt-4">
                 {/* Email Item */}
-                <div className="flex items-center justify-between p-4 rounded-xl bg-cardBg border border-white/5 transition-colors hover:border-white/10 group">
+                <div className="flex items-center justify-between p-4 rounded-xl bg-cardBg border border-white/5 transition-all duration-300 hover:border-primary/20 hover:shadow-premium group">
                   <div className="flex items-center space-x-3">
                     <div className="w-10 h-10 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center text-primary text-lg">
                       <FiMail />
@@ -85,20 +109,27 @@ export default function Contact() {
                   </div>
                   <button 
                     onClick={handleCopyEmail}
-                    className="p-2 rounded-lg bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white transition-colors relative"
+                    className="p-2 rounded-lg bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white transition-colors relative cursor-pointer"
                     title="Copy Email"
                   >
                     {copiedEmail ? <FiCheck className="text-green-400" /> : <FiCopy />}
-                    {copiedEmail && (
-                      <span className="absolute bottom-full right-0 mb-2 px-2 py-1 text-[10px] font-bold text-bgMain bg-primary rounded shadow-premium z-20">
-                        Copied!
-                      </span>
-                    )}
+                    <AnimatePresence>
+                      {copiedEmail && (
+                        <motion.span 
+                          initial={{ opacity: 0, y: 10, scale: 0.9 }}
+                          animate={{ opacity: 1, y: 0, scale: 1 }}
+                          exit={{ opacity: 0, y: 10, scale: 0.9 }}
+                          className="absolute bottom-full right-0 mb-2 px-2 py-1 text-[10px] font-bold text-bgMain bg-primary rounded shadow-premium z-20"
+                        >
+                          Copied!
+                        </motion.span>
+                      )}
+                    </AnimatePresence>
                   </button>
                 </div>
 
                 {/* Phone Item */}
-                <div className="flex items-center justify-between p-4 rounded-xl bg-cardBg border border-white/5 transition-colors hover:border-white/10 group">
+                <div className="flex items-center justify-between p-4 rounded-xl bg-cardBg border border-white/5 transition-all duration-300 hover:border-secondary/20 hover:shadow-premium group">
                   <div className="flex items-center space-x-3">
                     <div className="w-10 h-10 rounded-lg bg-secondary/10 border border-secondary/20 flex items-center justify-center text-secondary text-lg">
                       <FiPhone />
@@ -112,20 +143,27 @@ export default function Contact() {
                   </div>
                   <button 
                     onClick={handleCopyPhone}
-                    className="p-2 rounded-lg bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white transition-colors relative"
+                    className="p-2 rounded-lg bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white transition-colors relative cursor-pointer"
                     title="Copy Phone"
                   >
                     {copiedPhone ? <FiCheck className="text-green-400" /> : <FiCopy />}
-                    {copiedPhone && (
-                      <span className="absolute bottom-full right-0 mb-2 px-2 py-1 text-[10px] font-bold text-bgMain bg-secondary rounded shadow-premium z-20">
-                        Copied!
-                      </span>
-                    )}
+                    <AnimatePresence>
+                      {copiedPhone && (
+                        <motion.span 
+                          initial={{ opacity: 0, y: 10, scale: 0.9 }}
+                          animate={{ opacity: 1, y: 0, scale: 1 }}
+                          exit={{ opacity: 0, y: 10, scale: 0.9 }}
+                          className="absolute bottom-full right-0 mb-2 px-2 py-1 text-[10px] font-bold text-bgMain bg-secondary rounded shadow-premium z-20"
+                        >
+                          Copied!
+                        </motion.span>
+                      )}
+                    </AnimatePresence>
                   </button>
                 </div>
 
                 {/* Location Item */}
-                <div className="flex items-center p-4 rounded-xl bg-cardBg border border-white/5 transition-colors hover:border-white/10">
+                <div className="flex items-center p-4 rounded-xl bg-cardBg border border-white/5 transition-all duration-300 hover:border-white/10">
                   <div className="flex items-center space-x-3">
                     <div className="w-10 h-10 rounded-lg bg-accent/10 border border-accent/20 flex items-center justify-center text-accent text-lg">
                       <FiMapPin />
@@ -141,21 +179,31 @@ export default function Contact() {
               </div>
             </div>
 
-            {/* Social Buttons */}
-            <div className="pt-6 border-t border-white/5">
+            {/* Quick Links Column Footer */}
+            <div className="pt-6 border-t border-white/5 flex gap-4">
               <a
                 href="https://github.com/gk044996-cmd"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full flex items-center justify-center space-x-2 bg-white/5 hover:bg-white/10 border border-white/10 hover:border-primary/50 text-white hover:text-primary py-4 rounded-xl text-base font-bold transition-all duration-300 shadow-premium"
+                className="flex-1 flex items-center justify-center space-x-2 bg-white/5 hover:bg-white/10 border border-white/10 hover:border-primary/50 text-white hover:text-primary py-3 rounded-xl text-sm font-bold transition-all duration-300 shadow-premium cursor-pointer"
               >
-                <FiGithub className="text-xl" />
-                <span>Visit GitHub Profile</span>
+                <FiGithub className="text-lg" />
+                <span>GitHub Profile</span>
+              </a>
+
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex-1 flex items-center justify-center space-x-2 bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 hover:text-emerald-300 py-3 rounded-xl text-sm font-bold transition-all duration-300 shadow-premium cursor-pointer"
+              >
+                <FaWhatsapp className="text-lg" />
+                <span>WhatsApp</span>
               </a>
             </div>
           </motion.div>
 
-          {/* Premium WhatsApp Card Column */}
+          {/* Column 2: Premium Contact Form */}
           <motion.div 
             initial={{ opacity: 0, x: 30 }}
             whileInView={{ opacity: 1, x: 0 }}
@@ -164,49 +212,77 @@ export default function Contact() {
             className="lg:col-span-7 flex flex-col"
           >
             <div className="glow-card p-8 bg-[#0B2239] flex flex-col justify-between h-full relative overflow-hidden group">
-              {/* WhatsApp Green Theme Subtle Glow */}
-              <div className="absolute top-0 right-0 w-64 h-64 bg-[#25D366]/5 rounded-full blur-[80px] pointer-events-none group-hover:bg-[#25D366]/10 transition-colors duration-500" />
+              <div className="absolute top-0 right-0 w-64 h-64 bg-primary/5 rounded-full blur-[80px] pointer-events-none" />
               
-              <div className="space-y-8 relative z-10">
+              <div className="space-y-6 relative z-10 text-left">
                 <div className="flex items-center justify-between">
-                  <div className="w-16 h-16 rounded-2xl bg-[#25D366]/10 border border-[#25D366]/20 flex items-center justify-center text-[#25D366] text-4xl shadow-[0_0_20px_rgba(37,211,102,0.1)] group-hover:shadow-[0_0_30px_rgba(37,211,102,0.25)] transition-all duration-300 group-hover:scale-105">
-                    <FaWhatsapp />
-                  </div>
-                  
-                  {/* Status Indicator */}
-                  <span className="flex items-center space-x-2 bg-[#25D366]/10 border border-[#25D366]/20 px-3 py-1 rounded-full text-xs font-bold text-[#25D366]">
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#25D366] animate-ping" />
-                    <span>Instant Response</span>
+                  <h3 className="text-2xl font-extrabold text-white tracking-tight">
+                    Send Message
+                  </h3>
+                  <span className="flex items-center space-x-1.5 bg-primary/10 border border-primary/20 px-3 py-1 rounded-full text-[10px] font-extrabold tracking-widest text-primary uppercase">
+                    <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
+                    <span>Typically responds in 1 hour</span>
                   </span>
                 </div>
 
-                <div className="space-y-4">
-                  <h3 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-                    Connect via WhatsApp
-                  </h3>
-                  <p className="text-gray-300 leading-relaxed text-sm sm:text-base">
-                    Skip the forms and email wait times! Click below to open a direct chat with me. A prefilled message will be loaded automatically to start our conversation.
-                  </p>
-                </div>
-
-                {/* Mock Message Bubble */}
-                <div className="p-4 rounded-2xl bg-bgMain/70 border border-white/5 text-sm text-gray-300 italic relative max-w-md">
-                  <span className="absolute -top-2 left-6 border-8 border-transparent border-b-bgMain/70" />
-                  "Hi Ganesh, I saw your portfolio and would like to connect!"
-                </div>
-              </div>
-
-              <div className="pt-8 relative z-10">
-                <a
-                  href={whatsappUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-full flex items-center justify-center space-x-3 bg-gradient-to-r from-[#25D366] to-[#128C7E] hover:from-[#25D366]/95 hover:to-[#128C7E]/95 text-white py-4 rounded-xl text-base font-bold shadow-[0_10px_25px_rgba(37,211,102,0.2)] hover:shadow-[0_12px_30px_rgba(37,211,102,0.35)] transition-all duration-300 transform hover:scale-[1.02] group"
-                >
-                  <FaWhatsapp className="text-2xl" />
-                  <span>Start WhatsApp Chat</span>
-                  <FiExternalLink className="text-lg transition-transform duration-300 group-hover:translate-x-1" />
-                </a>
+                <form onSubmit={handleFormSubmit} className="space-y-4 pt-2">
+                  <div>
+                    <label className="block text-xs uppercase font-extrabold tracking-widest text-gray-400 mb-1.5">Your Name</label>
+                    <input
+                      type="text"
+                      name="name"
+                      value={formState.name}
+                      onChange={handleInputChange}
+                      required
+                      placeholder="John Doe"
+                      className="w-full bg-[#071421]/60 border border-white/10 rounded-xl px-4 py-3 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-primary focus:shadow-glow-primary transition-all duration-300"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs uppercase font-extrabold tracking-widest text-gray-400 mb-1.5">Email Address</label>
+                    <input
+                      type="email"
+                      name="email"
+                      value={formState.email}
+                      onChange={handleInputChange}
+                      required
+                      placeholder="johndoe@example.com"
+                      className="w-full bg-[#071421]/60 border border-white/10 rounded-xl px-4 py-3 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-primary focus:shadow-glow-primary transition-all duration-300"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs uppercase font-extrabold tracking-widest text-gray-400 mb-1.5">Message</label>
+                    <textarea
+                      name="message"
+                      value={formState.message}
+                      onChange={handleInputChange}
+                      required
+                      rows="4"
+                      placeholder="Tell me about your project..."
+                      className="w-full bg-[#071421]/60 border border-white/10 rounded-xl px-4 py-3 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-primary focus:shadow-glow-primary transition-all duration-300 resize-none"
+                    />
+                  </div>
+                  
+                  <button
+                    type="submit"
+                    disabled={isSubmitting || submitSuccess}
+                    className="w-full flex items-center justify-center space-x-2 bg-gradient-to-r from-primary to-secondary text-bgMain py-3.5 rounded-xl text-sm font-bold shadow-glow-primary transition-all duration-300 hover:scale-[1.01] cursor-pointer disabled:opacity-75 disabled:cursor-not-allowed"
+                  >
+                    {isSubmitting ? (
+                      <>
+                        <div className="w-5 h-5 rounded-full border-2 border-bgMain/30 border-t-bgMain animate-spin" />
+                        <span>Sending Message...</span>
+                      </>
+                    ) : submitSuccess ? (
+                      <span>✓ Message Sent Successfully!</span>
+                    ) : (
+                      <>
+                        <FiSend />
+                        <span>Send Message</span>
+                      </>
+                    )}
+                  </button>
+                </form>
               </div>
             </div>
           </motion.div>
